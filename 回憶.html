@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>回憶旅行 | 捕捉每一刻的溫度</title>
+    <!-- Google Fonts: Noto Serif TC (標題) & Noto Sans TC (內文) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js & Framer Motion (via standard JS) for interactions -->
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#a884b8',
+                        secondary1: '#ffffff',
+                        secondary2: '#73849c',
+                        earth: '#f9f6f2', // 低飽和大地底色
+                    },
+                    borderRadius: {
+                        'modern': '1.5rem',
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f9f6f2;
+            color: #333;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* 雜誌感網格背景 */
+        .magazine-grid {
+            background-image: linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+            background-size: 100px 100px;
+            opacity: 0.1;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* 流體動畫背景 */
+        .blob-bg {
+            position: absolute;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(168, 132, 184, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: -2;
+            animation: float 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(10%, 20%) scale(1.2); }
+        }
+
+        /* 粒子發光元素 */
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.6;
+            filter: blur(1px);
+        }
+
+        .btn-modern {
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-modern:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(168, 132, 184, 0.3);
+        }
+
+        /* 不對稱照片框飾 */
+        .img-editorial {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem;
+        }
+        .img-editorial::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.1));
+        }
+    </style>
+</head>
+<body x-data="{ scrolled: false }" @scroll.window="scrolled = (window.pageYOffset > 50)">
+
+    <!-- 背景元素 -->
+    <div class="magazine-grid"></div>
+    <div class="blob-bg" style="top: -10%; right: -5%;"></div>
+    <div class="blob-bg" style="bottom: 10%; left: -10%; animation-delay: -5s;"></div>
+
+    <!-- 導覽列 -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-500 px-6 py-4" 
+         :class="scrolled ? 'bg-white/80 backdrop-blur-md shadow-sm py-2' : 'bg-transparent'">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-serif tracking-tighter font-bold text-primary">回憶旅行.</div>
+            <div class="hidden md:flex space-x-10 text-secondary2 tracking-widest text-sm font-medium">
+                <a href="#mission" class="hover:text-primary transition-colors">品牌使命</a>
+                <a href="#services" class="hover:text-primary transition-colors">精選服務</a>
+                <a href="#trust" class="hover:text-primary transition-colors">客戶迴響</a>
+            </div>
+            <button class="bg-primary text-white px-6 py-2 rounded-full text-sm font-medium btn-modern">預約攝影行程</button>
+        </div>
+    </nav>
+
+    <!-- 首屏區塊 Hero -->
+    <section class="relative min-h-screen flex items-center justify-center pt-20 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+            <div class="z-10" id="hero-text">
+                <span class="inline-block px-4 py-1 bg-primary/10 text-primary text-xs tracking-widest rounded-full mb-6 font-medium">EST. 2014</span>
+                <h1 class="text-6xl md:text-8xl font-serif text-dark leading-tight mb-8">
+                    把握每個<br><span class="italic text-primary">當下</span>
+                </h1>
+                <p class="text-lg md:text-xl text-secondary2 font-light leading-relaxed mb-10 max-w-md">
+                    不只是抵達目的地，而是讓那一刻，成為永恆的封面故事。我們融合深度旅遊與職人攝影，為你編輯專屬的生命扉頁。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#services" class="bg-primary text-white px-10 py-4 rounded-modern text-center font-medium btn-modern">開始旅程</a>
+                    <a href="#" class="border border-primary/30 text-primary px-10 py-4 rounded-modern text-center font-medium hover:bg-primary/5 transition-all">作品集展示</a>
+                </div>
+            </div>
+
+            <!-- 首屏視覺圖 -->
+            <div class="relative" id="hero-visual">
+                <div class="img-editorial aspect-[3/4] w-full max-w-md mx-auto shadow-2xl scale-95 hover:scale-100 transition-transform duration-700">
+                    <img src="https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&q=80&w=800" alt="旅行攝影" class="w-full h-full object-cover">
+                </div>
+                <!-- 裝飾小框 -->
+                <div class="absolute -bottom-10 -left-10 hidden lg:block w-48 h-48 img-editorial border-8 border-white shadow-xl">
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=80&w=400" alt="壯麗風景" class="w-full h-full object-cover">
+                </div>
+                <!-- SVG 動態裝飾 -->
+                <svg class="absolute -top-10 -right-10 w-32 h-32 text-primary/20" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="0.5" stroke-dasharray="4 4" />
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- 品牌使命區塊 -->
+    <section id="mission" class="py-24 px-6 bg-white/50 backdrop-blur-sm">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-xs tracking-[0.5em] text-primary mb-8 uppercase">Brand Mission</h2>
+            <p class="text-2xl md:text-4xl font-serif leading-relaxed text-dark italic">
+                「我們相信，旅行的終點不是一個座標，而是看待世界的新視野。透過快門，我們將流逝的時間凍結，轉化為可以觸摸的回憶。」
+            </p>
+            <div class="mt-12 h-20 w-px bg-primary/30 mx-auto"></div>
+        </div>
+    </section>
+
+    <!-- 精選服務卡片 -->
+    <section id="services" class="py-32 px-6 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-6">
+            <div>
+                <h2 class="text-4xl md:text-5xl font-serif mb-4">編輯式服務</h2>
+                <p class="text-secondary2 tracking-widest uppercase text-sm">Tailored Experiences & Photography</p>
+            </div>
+            <p class="text-secondary2 max-w-xs text-sm leading-loose">
+                像編輯一本雜誌一樣，我們為您的旅行策劃每個細節，從光線的最佳時機到秘境的私房路線。
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <!-- 服務 1 -->
+            <div class="group cursor-pointer">
+                <div class="img-editorial aspect-[4/5] mb-8 group-hover:shadow-2xl transition-all duration-500">
+                    <img src="https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&q=80&w=600" alt="私人訂製行程" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                </div>
+                <h3 class="text-2xl font-serif mb-3">私人訂製行程</h3>
+                <p class="text-secondary2 text-sm leading-relaxed mb-6">遠離喧囂，走入職人帶路的私房景點，享受全然放鬆的慢時光。</p>
+                <span class="text-primary text-xs font-bold tracking-widest border-b border-primary/30 pb-2 group-hover:border-primary transition-all">LEARN MORE</span>
+            </div>
+
+            <!-- 服務 2 (強調色) -->
+            <div class="group cursor-pointer md:-translate-y-12">
+                <div class="img-editorial aspect-[4/5] mb-8 group-hover:shadow-2xl transition-all duration-500 border-4 border-primary/10">
+                    <img src="https://images.unsplash.com/photo-1452626212852-811d58933cae?auto=format&fit=crop&q=80&w=600" alt="職人隨行攝影" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                </div>
+                <h3 class="text-2xl font-serif mb-3">職人隨行攝影</h3>
+                <p class="text-secondary2 text-sm leading-relaxed mb-6">資深攝影師全程隨行，捕捉您與摯愛最自然的互動瞬間，無需刻意擺拍。</p>
+                <span class="text-primary text-xs font-bold tracking-widest border-b border-primary/30 pb-2 group-hover:border-primary transition-all">LEARN MORE</span>
+            </div>
+
+            <!-- 服務 3 -->
+            <div class="group cursor-pointer">
+                <div class="img-editorial aspect-[4/5] mb-8 group-hover:shadow-2xl transition-all duration-500">
+                    <img src="https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&q=80&w=600" alt="回憶實體策展" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                </div>
+                <h3 class="text-2xl font-serif mb-3">回憶實體策展</h3>
+                <p class="text-secondary2 text-sm leading-relaxed mb-6">將旅途影像手工裝幀成冊，或是為您舉辦一場專屬的家庭私人影展。</p>
+                <span class="text-primary text-xs font-bold tracking-widest border-b border-primary/30 pb-2 group-hover:border-primary transition-all">LEARN MORE</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 用戶信任感區塊 Testimonials -->
+    <section id="trust" class="py-32 bg-primary/5 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-20 items-center">
+            <div class="relative">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-4 pt-12">
+                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=400" class="rounded-modern shadow-lg" alt="用戶回饋">
+                        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&q=80&w=400" class="rounded-modern shadow-lg" alt="用戶回饋">
+                    </div>
+                    <div class="space-y-4">
+                        <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&q=80&w=400" class="rounded-modern shadow-lg" alt="用戶回饋">
+                        <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=400" class="rounded-modern shadow-lg" alt="用戶回饋">
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-4xl font-serif mb-10 leading-tight">超越期待的聲音</h2>
+                <div class="space-y-12">
+                    <div class="border-l-2 border-primary pl-8 py-2">
+                        <p class="text-lg text-secondary2 italic mb-4">「沒想到旅行照片可以像時尚雜誌一樣精緻，那場在北海道的雪地攝影，至今仍是我家客廳最美的掛畫。」</p>
+                        <cite class="text-sm font-bold tracking-widest text-dark">— 林小姐，自由撰稿人</cite>
+                    </div>
+                    <div class="border-l-2 border-primary/30 pl-8 py-2">
+                        <p class="text-lg text-secondary2 italic mb-4">「行程節奏抓得極好，完全沒有一般攝影團的疲勞感，只有純粹的享受與感動。」</p>
+                        <cite class="text-sm font-bold tracking-widest text-dark">— 陳先生，設計工作室總監</cite>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 行動呼籲 CTA -->
+    <section class="py-40 px-6 text-center relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl mx-auto">
+            <h2 class="text-5xl md:text-7xl font-serif mb-8">準備好編輯<br>您的下一章了嗎？</h2>
+            <p class="text-secondary2 mb-12 text-lg">現在預約，我們將為您提供免費的初步行程建議與攝影風格諮詢。</p>
+            <form class="flex flex-col sm:flex-row gap-4 justify-center">
+                <input type="email" placeholder="請輸入您的 Email" class="px-8 py-4 rounded-modern border border-primary/20 bg-white/50 focus:outline-none focus:border-primary w-full sm:w-80">
+                <button class="bg-primary text-white px-10 py-4 rounded-modern font-medium btn-modern whitespace-nowrap">預約諮詢</button>
+            </form>
+        </div>
+        <!-- 背景粒子 -->
+        <div id="particles-container"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white/70 py-20 px-6">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-12">
+            <div class="col-span-1 md:col-span-2">
+                <div class="text-3xl font-serif font-bold text-white mb-6">回憶旅行.</div>
+                <p class="max-w-sm mb-8 leading-loose">
+                    我們致力於重新定義旅行的價值，結合攝影美學與深度文化體驗。讓每一次出發，都成為值得珍藏一生的作品。
+                </p>
+                <div class="flex space-x-6">
+                    <a href="#" class="hover:text-primary transition-colors">Instagram</a>
+                    <a href="#" class="hover:text-primary transition-colors">Facebook</a>
+                    <a href="#" class="hover:text-primary transition-colors">Behance</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-white font-serif mb-6 text-lg">聯絡我們</h4>
+                <address class="not-italic text-sm leading-loose">
+                    台北市大安區青田街 24 號<br>
+                    T: +886 2 2345 6789<br>
+                    E: hello@memotravel.com
+                </address>
+            </div>
+            <div>
+                <h4 class="text-white font-serif mb-6 text-lg">工作室地點</h4>
+                <div class="w-full h-32 rounded-modern overflow-hidden bg-gray-800 grayscale hover:grayscale-0 transition-all duration-500">
+                    <!-- 模擬地圖展示區 -->
+                    <div class="w-full h-full flex items-center justify-center bg-zinc-800">
+                        <span class="text-[10px] tracking-widest text-zinc-500 italic">MAP PREVIEW</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto border-t border-white/10 mt-20 pt-10 text-[10px] tracking-[0.3em] uppercase">
+            © 2024 MEMORY TRAVEL. ALL RIGHTS RESERVED. DESIGN BY CREATIVE STUDIO.
+        </div>
+    </footer>
+
+    <script>
+        // 初始化 GSAP 動畫
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero 動畫
+        gsap.from("#hero-text > *", {
+            y: 50,
+            opacity: 0,
+            duration: 1.2,
+            stagger: 0.2,
+            ease: "power4.out"
+        });
+
+        gsap.from("#hero-visual", {
+            x: 100,
+            opacity: 0,
+            duration: 1.5,
+            ease: "power3.out"
+        });
+
+        // 通用區塊捲動進入動畫
+        gsap.utils.toArray('section').forEach(section => {
+            gsap.from(section.querySelectorAll('h2, .img-editorial, p'), {
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 80%",
+                },
+                y: 30,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.15,
+                ease: "power2.out"
+            });
+        });
+
+        // 產生粒子
+        const container = document.getElementById('particles-container');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const size = Math.random() * 6 + 2 + 'px';
+            particle.style.width = size;
+            particle.style.height = size;
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.backgroundColor = i % 2 === 0 ? '#a884b8' : '#ffffff';
+            particle.style.opacity = Math.random() * 0.5;
+            
+            container.appendChild(particle);
+
+            gsap.to(particle, {
+                y: -100 - Math.random() * 100,
+                opacity: 0,
+                duration: 3 + Math.random() * 5,
+                repeat: -1,
+                ease: "none",
+                delay: Math.random() * 5
+            });
+        }
+    </script>
+</body>
+</html>
